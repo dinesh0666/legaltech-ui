@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Menu } from 'lucide-react';
+import { ShieldCheck, Menu, MessageSquare, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './App.css';
 import { ChatInterface } from './components/ChatInterface';
+import { DocumentWorkspace } from './components/DocumentWorkspace';
 import { OnboardingGuide } from './components/OnboardingGuide';
 import { Sidebar } from './components/Sidebar';
 
@@ -11,6 +12,7 @@ function App() {
   const [token, setToken] = useState<string | null>(localStorage.getItem('access_token'));
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<'chat' | 'documents'>('chat');
 
   useEffect(() => {
     // Handle Google OAuth redirect — token arrives as ?token=xxx
@@ -108,13 +110,63 @@ function App() {
             <Menu size={24} />
           </button>
           <span className="ml-3 font-bold text-lg text-white tracking-tight">UAE Legal AI</span>
+          <div className="ml-auto flex items-center gap-1 bg-white/5 rounded-xl p-1">
+            <button
+              onClick={() => setActiveView('chat')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                activeView === 'chat' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <MessageSquare size={13} />
+              Chat
+            </button>
+            <button
+              onClick={() => setActiveView('documents')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                activeView === 'documents' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FileText size={13} />
+              Docs
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop tab bar */}
+        <div className="hidden lg:flex items-center gap-1 px-4 pt-3 border-b border-white/5 bg-navy-950/60 backdrop-blur-sm">
+          <button
+            onClick={() => setActiveView('chat')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-t-xl text-sm font-medium transition-all border-b-2 ${
+              activeView === 'chat'
+                ? 'text-amber-400 border-amber-500 bg-white/5'
+                : 'text-slate-400 border-transparent hover:text-white'
+            }`}
+          >
+            <MessageSquare size={15} />
+            Chat
+          </button>
+          <button
+            onClick={() => setActiveView('documents')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-t-xl text-sm font-medium transition-all border-b-2 ${
+              activeView === 'documents'
+                ? 'text-amber-400 border-amber-500 bg-white/5'
+                : 'text-slate-400 border-transparent hover:text-white'
+            }`}
+          >
+            <FileText size={15} />
+            Documents
+          </button>
         </div>
 
         <main className="flex-1 overflow-hidden relative">
-          <ChatInterface
-            sessionId={activeSessionId}
-            onSessionCreated={setActiveSessionId}
-          />
+          {activeView === 'chat' ? (
+            <ChatInterface
+              sessionId={activeSessionId}
+              onSessionCreated={setActiveSessionId}
+            />
+          ) : (
+            <DocumentWorkspace />
+          )}
         </main>
       </div>
 
